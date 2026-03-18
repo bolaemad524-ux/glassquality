@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saint-Gobain Mirror Glass Quality</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s;
+        }
+        .splash-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .animate-logo { animation: fadeInScale 0.8s ease-out forwards; }
+        @keyframes fadeInScale { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+
+        .btn-press:active { transform: scale(0.95); }
+        
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .chip { transition: all 0.2s; }
+        .chip:active { transform: scale(0.95); background-color: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 min-h-screen">
+
+    <div id="splashScreen" class="splash-screen">
+        <div class="animate-logo text-center p-6">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white/10 text-white mb-6 backdrop-blur-md border border-white/20">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"></path><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path><path d="M12 2v20"></path><path d="m17 7-5-5-5 5"></path></svg>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight mb-2 text-center">Saint-Gobain mirror glass quality</h1>
+            <div class="h-1 w-24 bg-blue-300 mx-auto rounded-full my-4"></div>
+            <p class="text-blue-100 text-lg md:text-xl font-medium tracking-wide">By Bola Emad</p>
+        </div>
+        <div class="absolute bottom-12">
+            <div class="w-8 h-8 border-4 border-blue-200 border-t-white rounded-full animate-spin"></div>
+        </div>
+    </div>
+
+    <div class="glass-panel w-full max-w-md rounded-2xl p-6 md:p-8 space-y-4 relative overflow-y-auto custom-scroll transform transition-all duration-700 opacity-0 scale-95 max-h-[95vh]" id="mainApp">
+        
+        <div class="flex justify-between items-center mb-1">
+            <button onclick="openSettings()" class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="إعدادات القوائم">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+            <h1 class="text-lg font-bold text-gray-800 text-center flex-1 leading-tight">Saint-Gobain mirror glass quality</h1>
+            <div class="w-8"></div>
+        </div>
+
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">العدد المطلوب حسابه</label>
+                <input type="number" id="totalSheets" placeholder="أدخل العدد الكلي..." 
+                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 outline-none text-xl font-bold text-gray-800 placeholder-gray-400 shadow-sm"
+                    oninput="calculate()">
+            </div>
+            <input type="number" id="sheetCapacity" value="132" class="hidden">
+        </div>
+
+        <div id="resultSection" class="hidden space-y-3 animate-fade-in">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-blue-50 rounded-xl p-3 text-center border border-blue-100 shadow-sm">
+                    <p class="text-blue-800 font-semibold text-xs mb-1">عدد الورق</p>
+                    <div class="text-3xl font-black text-blue-700" id="fullPages">0</div>
+                </div>
+                <div class="bg-indigo-50 rounded-xl p-3 text-center border border-indigo-100 shadow-sm">
+                    <p class="text-indigo-800 font-semibold text-xs mb-1">آخر ورقة</p>
+                    <div class="text-3xl font-black text-indigo-700" id="remainder">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-200"></div>
+
+        <div class="bg-red-50 p-4 rounded-xl border border-red-100 shadow-sm space-y-3">
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-500 mb-1">اسم فني الجودة (اختياري)</label>
+                    <input type="text" id="techName" placeholder="اسمك..." oninput="updateDataAndSave('techName')"
+                        class="w-full px-3 py-2 rounded-lg border border-red-200 text-sm focus:border-red-400 outline-none bg-white">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-500 mb-1">المقاس الحالي للزجاج</label>
+                    <input type="text" id="glassSize" placeholder="مثلاً: 3210x2250" oninput="updateDataAndSave('glassSize')"
+                        class="w-full px-3 py-2 rounded-lg border border-red-200 text-sm focus:border-red-400 outline-none bg-white">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <div class="flex justify-between items-end mb-1">
+                        <label class="block text-[10px] font-bold text-gray-500">فنى الانتاج</label>
+                        <button onclick="callPerson('sup')" class="text-green-500 hover:text-green-600 transition" title="اتصال مباشر">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        </button>
+                    </div>
+                    <select id="supervisorSelect" onchange="updateDataAndSave('selSup')" class="w-full px-2 py-2 rounded-lg border border-gray-200 text-xs font-bold focus:border-blue-400 outline-none bg-white">
+                        <option value="">اختر فنى الانتاج...</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="flex justify-between items-end mb-1">
+                        <label class="block text-[10px] font-bold text-gray-500">التيم ليدر</label>
+                        <button onclick="callPerson('tl')" class="text-green-500 hover:text-green-600 transition" title="اتصال مباشر">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        </button>
+                    </div>
+                    <select id="teamLeaderSelect" onchange="updateDataAndSave('selTL')" class="w-full px-2 py-2 rounded-lg border border-gray-200 text-xs font-bold focus:border-blue-400 outline-none bg-white">
+                        <option value="">اختر التيم ليدر...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex gap-3 bg-white p-2 rounded-xl border border-red-100">
+                
+                <div class="flex-1 text-center border-l border-gray-100 pl-2">
+                    <label class="block text-[10px] font-bold text-gray-400 mb-1">المرفوض الحالي</label>
+                    <div class="flex items-center justify-center gap-2">
+                        <input type="number" id="rejectedSheets" placeholder="0" oninput="updateDataAndSave('rejectedSheets')"
+                            class="w-full text-2xl font-black text-gray-700 text-center outline-none bg-transparent h-10">
+                    </div>
+                </div>
+
+                <button onclick="incrementRejected()" 
+                    class="w-14 h-14 bg-red-600 hover:bg-red-700 text-white rounded-xl flex items-center justify-center shadow-md shadow-red-200 btn-press transition-all active:shadow-none self-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+
+                <div class="flex-1 text-center pr-2">
+                    <label class="block text-[10px] font-bold text-red-600 mb-1">إجمالي اليوم</label>
+                    <input type="number" id="totalShiftRejected" placeholder="0" oninput="updateDataAndSave('totalShiftRejected')"
+                        class="w-full text-2xl font-black text-red-600 text-center outline-none bg-transparent h-10">
+                </div>
+            </div>
+
+            <button onclick="openReasonModal()" 
+                class="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold shadow-md shadow-green-200 btn-press transition-all flex items-center justify-center gap-2">
+                <span>إرسال تقرير</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+        </div>
+
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+                <label class="block text-xs font-bold text-blue-600 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    توثيق العيب (صورة)
+                </label>
+                <button onclick="triggerCamera()" class="bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm hover:bg-blue-600 transition flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    التقاط صورة
+                </button>
+            </div>
+            
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImage(this)">
+            
+            <div id="imagePreviewContainer" class="hidden space-y-3 pt-2 border-t border-blue-100">
+                <div class="relative w-full aspect-video bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                    <img id="previewImage" class="w-full h-full object-contain" />
+                </div>
+                
+                <textarea id="imageNote" placeholder="اكتب ملحوظة على الصورة (اختياري)..." oninput="saveImageNote()"
+                    class="w-full p-2 rounded-lg border border-blue-200 text-sm focus:outline-none focus:border-blue-400 resize-none h-20 bg-white"></textarea>
+                
+                <div class="flex gap-2">
+                    <a id="downloadLink" class="flex-1 bg-indigo-500 text-white py-2 rounded-lg text-center text-xs font-bold shadow-sm hover:bg-indigo-600 transition cursor-pointer flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        تحميل الصورة
+                    </a>
+                    <button onclick="clearImage()" class="px-3 bg-red-100 text-red-500 rounded-lg text-xs font-bold hover:bg-red-200 transition">
+                        حذف
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="askToReset()" class="w-full py-3 rounded-xl text-gray-400 hover:bg-red-50 hover:text-red-500 transition-colors text-sm font-medium">
+            تصفير ومسح البيانات
+        </button>
+
+        <div class="mt-2 pt-2 border-t border-gray-100 text-center">
+            <p class="text-[10px] text-gray-400 font-medium">Designed by <span class="text-blue-500">Bola Emad</span></p>
+        </div>
+    </div>
+
+    <div id="reasonModal" class="fixed inset-0 bg-black/70 z-[200] hidden flex items-center justify-center backdrop-blur-sm p-4 animate-fade-in">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl relative max-h-[95vh] flex flex-col">
+            <button onclick="closeReasonModal()" class="absolute top-3 left-3 text-gray-400 hover:text-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            
+            <div class="text-center mb-3">
+                <h3 class="text-lg font-bold text-gray-800">تفاصيل الرفض</h3>
+                <p class="text-xs text-gray-500">اختر من القائمة أو اكتب السبب (إجباري)</p>
+            </div>
+
+            <div class="mb-3 flex flex-wrap justify-center gap-2">
+                <button onclick="addReason('سحابه')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">سحابه</button>
+                <button onclick="addReason('pin hol')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">pin hol</button>
+                <button onclick="addReason('دبابيس')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">دبابيس</button>
+                <button onclick="addReason('تكثيف')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">تكثيف</button>
+                <button onclick="addReason('شيت مكسور')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">شيت مكسور</button>
+                <button onclick="addReason('Row glass')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">Row glass</button>
+                <button onclick="addReason('Top Tin')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">Top Tin</button>
+                <button onclick="addReason('اسكرتش')" class="chip bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200">اسكرتش</button>
+            </div>
+
+            <textarea id="rejectionReasonInput" rows="3" 
+                class="w-full p-3 rounded-xl border border-gray-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 outline-none text-gray-700 mb-4 resize-none text-sm font-medium"
+                placeholder="اكتب سبب الرفض هنا..."></textarea>
+
+            <div class="space-y-2 mt-auto overflow-y-auto">
+                <button id="btnSendSup" onclick="prepareSend('sup')" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition shadow-sm flex items-center justify-between px-4">
+                    <span class="text-sm">إرسال لفنى الانتاج: <span id="lblSupName" class="text-blue-200">...</span></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+
+                <button id="btnSendTL" onclick="prepareSend('tl')" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition shadow-sm flex items-center justify-between px-4">
+                    <span class="text-sm">إرسال للتيم ليدر: <span id="lblTLName" class="text-indigo-200">...</span></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+
+                <button id="btnSendOther" onclick="prepareSend('other')" class="w-full bg-gray-100 text-gray-600 py-3 rounded-xl font-bold hover:bg-gray-200 transition shadow-sm flex items-center justify-between px-4 border border-gray-200">
+                    <span class="text-sm">إرسال لشخص آخر...</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="appSelectionModal" class="fixed inset-0 bg-black/80 z-[300] hidden flex items-center justify-center backdrop-blur-sm p-4 animate-fade-in">
+        <div class="bg-white rounded-2xl w-full max-w-xs p-6 text-center shadow-2xl relative">
+            <button onclick="closeAppSelection()" class="absolute top-3 left-3 text-gray-400 hover:text-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+
+            <h3 class="text-lg font-bold text-gray-900 mb-1">اختر التطبيق</h3>
+            <p class="text-gray-500 text-sm mb-6">من أي واتساب تود الإرسال؟</p>
+            
+            <div class="space-y-3">
+                <button onclick="executeSend('standard')" class="w-full bg-green-500 hover:bg-green-600 text-white p-4 rounded-xl flex items-center gap-4 transition shadow-md">
+                    <div class="bg-white/20 p-2 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    </div>
+                    <div class="text-right">
+                        <span class="block font-bold text-sm">واتساب ماسنجر</span>
+                        <span class="block text-[10px] text-green-100">النسخة الرسمية</span>
+                    </div>
+                </button>
+
+                <button onclick="executeSend('business')" class="w-full bg-gray-800 hover:bg-gray-900 text-white p-4 rounded-xl flex items-center gap-4 transition shadow-md">
+                    <div class="bg-white/20 p-2 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"></path><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"></path></svg>
+                    </div>
+                    <div class="text-right">
+                        <span class="block font-bold text-sm">واتساب للأعمال</span>
+                        <span class="block text-[10px] text-gray-400">أو اختيار النظام</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="fixed inset-0 bg-black/50 z-[200] hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-800">إدارة القوائم</h3>
+                <button onclick="closeSettings()" class="text-gray-400 hover:text-gray-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-6">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="text-xs font-black text-blue-600 uppercase tracking-wider">فنيين الانتاج (المشرفين)</h4>
+                        <button onclick="toggleAddForm('sup')" class="text-blue-500 text-xs font-bold hover:underline">+ إضافة جديد</button>
+                    </div>
+                    
+                    <div id="addSupForm" class="hidden mb-3 bg-blue-50 p-2 rounded-lg space-y-2">
+                        <input type="text" id="newSupName" placeholder="الاسم" class="w-full px-2 py-1 text-sm rounded border border-blue-200 focus:outline-none">
+                        <input type="tel" id="newSupPhone" placeholder="الرقم (مثلاً: 010xxxxxxx)" class="w-full px-2 py-1 text-sm rounded border border-blue-200 focus:outline-none">
+                        <button onclick="addSupervisor()" class="w-full bg-blue-500 text-white text-xs py-1 rounded font-bold hover:bg-blue-600">حفظ</button>
+                    </div>
+
+                    <div id="supervisorsList" class="space-y-2"></div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="text-xs font-black text-indigo-600 uppercase tracking-wider">التيم ليدر</h4>
+                        <button onclick="toggleAddForm('tl')" class="text-indigo-500 text-xs font-bold hover:underline">+ إضافة جديد</button>
+                    </div>
+
+                    <div id="addTLForm" class="hidden mb-3 bg-indigo-50 p-2 rounded-lg space-y-2">
+                        <input type="text" id="newTLName" placeholder="الاسم" class="w-full px-2 py-1 text-sm rounded border border-indigo-200 focus:outline-none">
+                        <input type="tel" id="newTLPhone" placeholder="الرقم (مثلاً: 010xxxxxxx)" class="w-full px-2 py-1 text-sm rounded border border-indigo-200 focus:outline-none">
+                        <button onclick="addTeamLeader()" class="w-full bg-indigo-500 text-white text-xs py-1 rounded font-bold hover:bg-indigo-600">حفظ</button>
+                    </div>
+
+                    <div id="teamLeadersList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="fixed inset-0 bg-black/50 z-[200] hidden flex items-center justify-center backdrop-blur-sm">
+        <div class="bg-white rounded-2xl p-6 w-11/12 max-w-sm text-center shadow-2xl">
+            <h3 class="text-lg font-bold text-gray-800 mb-2">تصفير العداد؟</h3>
+            <p class="text-gray-500 text-sm mb-6">سيتم حذف جميع الأرقام المسجلة.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold">إلغاء</button>
+                <button onclick="confirmReset()" class="flex-1 bg-red-500 text-white py-3 rounded-xl font-bold">نعم، تصفير</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // إعدادات فايربيس للمشروع الجديد
+        const firebaseConfig = {
+            apiKey: "AIzaSyChFBE9OqqqVy5dQH4GnWNOXEZr9gnH91Y",
+            authDomain: "glass-quality.firebaseapp.com",
+            projectId: "glass-quality",
+            storageBucket: "glass-quality.firebasestorage.app",
+            messagingSenderId: "217800634020",
+            appId: "1:217800634020:web:f91ab2ef612fb9d0d88031"
+        };
+
+        // تفعيل فايربيس
+        firebase.initializeApp(firebaseConfig);
+        const firestoreDB = firebase.firestore();
+        const docRef = firestoreDB.collection("appData").doc("qualityControlDb");
+
+        // --- DATA ---
+        const defaultSupervisors = [
+            { name: "بولا عماد", phone: "01272128267" },
+            { name: "احمد عربى", phone: "01127548513" },
+            { name: "محمود البدرى", phone: "01015907193" },
+            { name: "عامر سامى", phone: "01020285841" }
+        ];
+
+        const defaultTeamLeaders = [
+            { name: "محمد صلاح", phone: "01228289750" },
+            { name: "سيد يسرى", phone: "01111483932" },
+            { name: "احمد فوزى", phone: "01092976688" },
+            { name: "هشام ابراهيم", phone: "01284738776" },
+            { name: "محمد محسن", phone: "01092220775" }
+        ];
+
+        let appData = {
+            supervisors: [...defaultSupervisors],
+            teamLeaders: [...defaultTeamLeaders],
+            techName: "",
+            glassSize: "",
+            rejectedSheets: "",
+            totalShiftRejected: "",
+            selSup: "",
+            selTL: ""
+        };
+
+        let pendingSendType = ''; 
+
+        // الاتصال اللحظي بقاعدة البيانات
+        docRef.onSnapshot((docSnap) => {
+            if (docSnap.exists) {
+                appData = docSnap.data();
+                updateUIFromData();
+            } else {
+                docRef.set(appData); // رفع البيانات الأساسية لو دي أول مرة
+            }
+        });
+
+        // تحديث الواجهة من فايربيس بدون ما يبوظ الكتابة
+        function updateUIFromData() {
+            const safeSet = (id, val) => {
+                const el = document.getElementById(id);
+                if(document.activeElement !== el && el) el.value = val || '';
+            };
+            
+            safeSet('techName', appData.techName);
+            safeSet('glassSize', appData.glassSize);
+            safeSet('rejectedSheets', appData.rejectedSheets);
+            safeSet('totalShiftRejected', appData.totalShiftRejected);
+
+            renderSettingsLists();
+            populateDropdowns();
+
+            const supSel = document.getElementById('supervisorSelect');
+            if(appData.selSup && document.activeElement !== supSel) supSel.value = appData.selSup;
+
+            const tlSel = document.getElementById('teamLeaderSelect');
+            if(appData.selTL && document.activeElement !== tlSel) tlSel.value = appData.selTL;
+        }
+
+        function saveToFirebase() {
+            docRef.set(appData).catch(err => console.error("Error saving: ", err));
+        }
+
+        // تحديث البيانات عند الكتابة
+        window.updateDataAndSave = function(field) {
+            let val;
+            if(field === 'selSup') val = document.getElementById('supervisorSelect').value;
+            else if(field === 'selTL') val = document.getElementById('teamLeaderSelect').value;
+            else val = document.getElementById(field).value;
+            
+            appData[field] = val;
+            saveToFirebase();
+        }
+
+        // --- INIT ---
+        window.addEventListener('load', () => {
+            // Load Saved Image & Note (Local Only)
+            const savedImg = localStorage.getItem('glassApp_savedImage');
+            if(savedImg) {
+                const img = document.getElementById('previewImage');
+                img.src = savedImg;
+                document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                document.getElementById('downloadLink').href = savedImg;
+            }
+            if(localStorage.getItem('glassApp_imageNote')) {
+                document.getElementById('imageNote').value = localStorage.getItem('glassApp_imageNote');
+            }
+
+            setTimeout(() => {
+                document.getElementById('splashScreen').classList.add('splash-hidden');
+                document.getElementById('mainApp').classList.remove('opacity-0', 'scale-95');
+                document.getElementById('mainApp').classList.add('opacity-100', 'scale-100');
+                document.body.style.overflow = 'auto';
+            }, 3000);
+        });
+
+        // --- UI RENDERING (SETTINGS) ---
+        function renderSettingsLists() {
+            const supList = document.getElementById('supervisorsList');
+            supList.innerHTML = '';
+            (appData.supervisors || []).forEach((s, idx) => {
+                supList.innerHTML += `
+                    <div class="flex justify-between items-center p-2 bg-blue-50 rounded border border-blue-100 text-xs">
+                        <div>
+                            <span class="font-bold block">${s.name}</span>
+                            <span class="text-gray-500">${s.phone}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="editSupervisor(${idx})" class="text-blue-400 hover:text-blue-600 p-1" title="تعديل">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                            </button>
+                            <button onclick="deleteSupervisor(${idx})" class="text-red-400 hover:text-red-600 p-1" title="حذف">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                    </div>`;
+            });
+
+            const tlList = document.getElementById('teamLeadersList');
+            tlList.innerHTML = '';
+            (appData.teamLeaders || []).forEach((tl, idx) => {
+                tlList.innerHTML += `
+                    <div class="flex justify-between items-center p-2 bg-indigo-50 rounded border border-indigo-100 text-xs">
+                        <div>
+                            <span class="font-bold block">${tl.name}</span>
+                            <span class="text-gray-500">${tl.phone}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="editTeamLeader(${idx})" class="text-indigo-400 hover:text-indigo-600 p-1" title="تعديل">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                            </button>
+                            <button onclick="deleteTeamLeader(${idx})" class="text-red-400 hover:text-red-600 p-1" title="حذف">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function populateDropdowns() {
+            const supSel = document.getElementById('supervisorSelect');
+            const prevSup = supSel.value;
+            supSel.innerHTML = '<option value="">اختر فنى الانتاج...</option>';
+            (appData.supervisors || []).forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.phone + "|" + s.name;
+                opt.textContent = s.name;
+                supSel.appendChild(opt);
+            });
+            if(prevSup && appData.supervisors.some(s => (s.phone + "|" + s.name) === prevSup)) {
+                supSel.value = prevSup;
+            }
+
+            const tlSel = document.getElementById('teamLeaderSelect');
+            const prevTL = tlSel.value;
+            tlSel.innerHTML = '<option value="">اختر التيم ليدر...</option>';
+            (appData.teamLeaders || []).forEach(tl => {
+                const opt = document.createElement('option');
+                opt.value = tl.phone + "|" + tl.name;
+                opt.textContent = tl.name;
+                tlSel.appendChild(opt);
+            });
+            if(prevTL && appData.teamLeaders.some(t => (t.phone + "|" + t.name) === prevTL)) {
+                tlSel.value = prevTL;
+            }
+        }
+
+        // --- CRUD OPERATIONS ---
+        function toggleAddForm(type) {
+            const formId = type === 'sup' ? 'addSupForm' : 'addTLForm';
+            document.getElementById(formId).classList.toggle('hidden');
+        }
+
+        function addSupervisor() {
+            const name = document.getElementById('newSupName').value.trim();
+            const phone = document.getElementById('newSupPhone').value.trim();
+            if(!name || !phone) return alert("الرجاء إدخال الاسم والرقم");
+            
+            if(!appData.supervisors) appData.supervisors = [];
+            appData.supervisors.push({ name, phone });
+            saveToFirebase();
+            
+            document.getElementById('newSupName').value = '';
+            document.getElementById('newSupPhone').value = '';
+            document.getElementById('addSupForm').classList.add('hidden');
+        }
+
+        function addTeamLeader() {
+            const name = document.getElementById('newTLName').value.trim();
+            const phone = document.getElementById('newTLPhone').value.trim();
+            if(!name || !phone) return alert("الرجاء إدخال الاسم والرقم");
+            
+            if(!appData.teamLeaders) appData.teamLeaders = [];
+            appData.teamLeaders.push({ name, phone });
+            saveToFirebase();
+            
+            document.getElementById('newTLName').value = '';
+            document.getElementById('newTLPhone').value = '';
+            document.getElementById('addTLForm').classList.add('hidden');
+        }
+
+        function deleteSupervisor(idx) {
+            if(confirm("هل أنت متأكد من حذف هذا المشرف؟")) {
+                appData.supervisors.splice(idx, 1);
+                saveToFirebase();
+            }
+        }
+
+        function deleteTeamLeader(idx) {
+            if(confirm("هل أنت متأكد من حذف التيم ليدر؟")) {
+                appData.teamLeaders.splice(idx, 1);
+                saveToFirebase();
+            }
+        }
+
+        function editSupervisor(idx) {
+            const person = appData.supervisors[idx];
+            const newName = prompt("تعديل الاسم:", person.name);
+            if(newName === null) return; 
+            const newPhone = prompt("تعديل الرقم:", person.phone);
+            if(newPhone === null) return;
+
+            if(newName && newPhone) {
+                appData.supervisors[idx] = { name: newName, phone: newPhone };
+                saveToFirebase();
+            }
+        }
+
+        function editTeamLeader(idx) {
+            const person = appData.teamLeaders[idx];
+            const newName = prompt("تعديل الاسم:", person.name);
+            if(newName === null) return;
+            const newPhone = prompt("تعديل الرقم:", person.phone);
+            if(newPhone === null) return;
+
+            if(newName && newPhone) {
+                appData.teamLeaders[idx] = { name: newName, phone: newPhone };
+                saveToFirebase();
+            }
+        }
+
+        // --- MAIN APP LOGIC ---
+        function calculate() {
+            const total = parseInt(document.getElementById('totalSheets').value) || 0;
+            const capacity = 132;
+            if (total <= 0) {
+                document.getElementById('resultSection').classList.add('hidden');
+                return;
+            }
+            document.getElementById('fullPages').textContent = Math.floor(total / capacity);
+            document.getElementById('remainder').textContent = total % capacity;
+            document.getElementById('resultSection').classList.remove('hidden');
+        }
+
+        function incrementRejected() {
+            const currentVal = parseInt(appData.rejectedSheets || 0) + 1;
+            const totalVal = parseInt(appData.totalShiftRejected || 0) + 1;
+            
+            appData.rejectedSheets = currentVal;
+            appData.totalShiftRejected = totalVal;
+            saveToFirebase();
+        }
+
+        // --- CALL LOGIC ---
+        function callPerson(type) {
+            const selectId = type === 'sup' ? 'supervisorSelect' : 'teamLeaderSelect';
+            const label = type === 'sup' ? 'فنى الانتاج' : 'التيم ليدر';
+            
+            const raw = document.getElementById(selectId).value;
+            if(!raw) {
+                alert(`الرجاء اختيار ${label} أولاً للاتصال به.`);
+                return;
+            }
+            
+            const phone = raw.split('|')[0];
+            if(phone) {
+                window.location.href = `tel:${phone}`;
+            }
+        }
+
+        // --- CAMERA LOGIC (LOCAL ONLY) ---
+        function triggerCamera() {
+            document.getElementById('cameraInput').click();
+        }
+
+        function handleImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    const img = document.getElementById('previewImage');
+                    img.src = imgData;
+                    
+                    document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                    document.getElementById('downloadLink').href = imgData;
+                    document.getElementById('downloadLink').download = "defect_image.jpg"; 
+                    
+                    try {
+                        localStorage.setItem('glassApp_savedImage', imgData);
+                    } catch (e) {
+                        console.warn("Image too large to save to localStorage");
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveImageNote() {
+            localStorage.setItem('glassApp_imageNote', document.getElementById('imageNote').value);
+        }
+
+        function clearImage() {
+            document.getElementById('cameraInput').value = "";
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+            document.getElementById('previewImage').src = "";
+            document.getElementById('imageNote').value = "";
+            localStorage.removeItem('glassApp_savedImage');
+            localStorage.removeItem('glassApp_imageNote');
+        }
+
+        // --- WHATSAPP LOGIC ---
+        function openReasonModal() {
+            const supVal = document.getElementById('supervisorSelect').value;
+            const tlVal = document.getElementById('teamLeaderSelect').value;
+            if(!supVal || !tlVal) {
+                alert("يجب اختيار فنى الانتاج والتيم ليدر أولاً!");
+                return;
+            }
+            document.getElementById('lblSupName').textContent = supVal.split('|')[1];
+            document.getElementById('lblTLName').textContent = tlVal.split('|')[1];
+            document.getElementById('reasonModal').classList.remove('hidden');
+        }
+
+        function closeReasonModal() {
+            document.getElementById('reasonModal').classList.add('hidden');
+        }
+
+        function addReason(text) {
+            const textarea = document.getElementById('rejectionReasonInput');
+            const currentVal = textarea.value.trim();
+            if (currentVal.length > 0) {
+                textarea.value = currentVal + "، " + text;
+            } else {
+                textarea.value = text;
+            }
+        }
+
+        function generateMessage() {
+            const count = appData.rejectedSheets || 0;
+            const shiftTotal = appData.totalShiftRejected || 0;
+            const reason = document.getElementById('rejectionReasonInput').value || "غير محدد";
+            const tech = appData.techName;
+            const size = appData.glassSize;
+            
+            let msg = `*⚠️ تقرير شيتات زجاج مرفوضة*\n\n`;
+            if (tech) msg += `👤 *فني الجودة:* ${tech}\n`;
+            msg += `🔢 *تم رفض:* ${count} شيت\n`;
+            if (size) msg += `📏 *مقاس الزجاج:* ${size}\n`;
+            msg += `📈 *اجمالي عدد شيتات المرفوضة خلال اليوم:* ${shiftTotal}\n`;
+            msg += `🛠️ *سبب الرفض:* ${reason}`;
+            return msg;
+        }
+
+        function formatPhone(p) {
+            p = p.replace(/\D/g, ''); 
+            if (p.startsWith('01')) p = '2' + p;
+            else if (p.startsWith('1')) p = '20' + p;
+            return p;
+        }
+
+        // --- APP SELECTION LOGIC ---
+        function prepareSend(type) {
+            const reason = document.getElementById('rejectionReasonInput').value.trim();
+            if (!reason) {
+                alert("عفواً، يجب تحديد سبب الرفض قبل الإرسال!");
+                document.getElementById('rejectionReasonInput').focus();
+                return;
+            }
+
+            pendingSendType = type;
+            document.getElementById('appSelectionModal').classList.remove('hidden');
+        }
+
+        function closeAppSelection() {
+            document.getElementById('appSelectionModal').classList.add('hidden');
+        }
+
+        function executeSend(appMode) {
+            let url = "";
+            let phone = "";
+            const msg = encodeURIComponent(generateMessage());
+
+            if (pendingSendType === 'sup') {
+                const raw = document.getElementById('supervisorSelect').value; 
+                phone = formatPhone(raw.split('|')[0]);
+            } else if (pendingSendType === 'tl') {
+                const raw = document.getElementById('teamLeaderSelect').value;
+                phone = formatPhone(raw.split('|')[0]);
+            } else if (pendingSendType === 'other') {
+                phone = ""; 
+            }
+
+            if (appMode === 'standard') {
+                if(phone) {
+                    url = `whatsapp://send?phone=${phone}&text=${msg}`;
+                } else {
+                    url = `whatsapp://send?text=${msg}`;
+                }
+            } else {
+                if(phone) {
+                    url = `https://wa.me/${phone}?text=${msg}`;
+                } else {
+                    url = `https://api.whatsapp.com/send?text=${msg}`;
+                }
+            }
+
+            window.open(url, '_blank');
+            
+            // تصفير عداد الرفض الحالي بعد الإرسال
+            appData.rejectedSheets = "";
+            saveToFirebase();
+            
+            document.getElementById('rejectionReasonInput').value = '';
+
+            closeAppSelection();
+            closeReasonModal();
+        }
+
+        // --- MODALS ---
+        function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+        function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+        function askToReset() { document.getElementById('confirmModal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('confirmModal').classList.add('hidden'); }
+        function confirmReset() {
+            document.getElementById('totalSheets').value = '';
+            appData.rejectedSheets = "";
+            appData.totalShiftRejected = "";
+            appData.glassSize = ""; 
+            saveToFirebase();
+            
+            clearImage(); 
+            document.getElementById('resultSection').classList.add('hidden');
+            closeModal();
+        }
+    </script>
+</body>
+</html>
